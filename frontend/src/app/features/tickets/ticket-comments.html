@@ -1,0 +1,38 @@
+<section class="panel p-3" aria-labelledby="comments-title">
+  <h2 id="comments-title" class="h5">
+    Comentarios
+    @if (comments(); as comments) {
+      <span class="text-secondary fw-normal">({{ comments.length }})</span>
+    }
+  </h2>
+
+  @if (loadError(); as error) {
+    <app-error-state heading="No pudimos cargar los comentarios" [error]="error" (retry)="reload()" />
+  } @else if (comments(); as comments) {
+    <ul class="list-unstyled mb-0">
+      @for (comment of comments; track comment.id) {
+        <li class="border-bottom py-3">
+          <div class="small text-secondary mb-1">
+            <span class="user-text">{{ comment.createdBy }}</span> · {{ comment.createdAt | date: 'd MMM y, HH:mm' }}
+          </div>
+          <p class="mb-0 user-text">{{ comment.text }}</p>
+        </li>
+      } @empty {
+        <li class="text-secondary py-2">Aún no hay comentarios.</li>
+      }
+    </ul>
+  } @else {
+    <app-skeleton label="Cargando comentarios…" [rows]="3" />
+  }
+
+  <form class="mt-3" novalidate (submit)="submit($event)">
+    @if (submitError(); as error) {
+      <div class="alert alert-danger" role="alert">{{ error.message }}</div>
+    }
+    <app-text-field #textField class="d-block mb-2" fieldId="comment" label="Agregar un comentario" [rows]="3"
+      [control]="text" [error]="visibleError(text)" [length]="textLength(text.value)" [max]="limits.max" />
+    <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+      {{ submitting() ? 'Enviando…' : 'Comentar' }}
+    </button>
+  </form>
+</section>

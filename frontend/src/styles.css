@@ -1,0 +1,54 @@
+/* Ajustes sobre Bootstrap. Los colores de marca se definen solo aquí. */
+:root {
+  --app-ink: #16323d;
+  --app-accent: #0b6477;
+  --app-accent-dark: #084c5b;
+  --bs-body-color: #22343c;
+  --bs-link-color: var(--app-accent);
+  --bs-link-hover-color: var(--app-accent-dark);
+  --bs-link-color-rgb: 11, 100, 119;
+  --bs-link-hover-color-rgb: 8, 76, 91;
+}
+
+/* Solo el fondo de la página: --bs-body-bg también pintaría campos y tablas. */
+body {
+  background: #f3f6f7;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--app-accent);
+  --bs-btn-border-color: var(--app-accent);
+  --bs-btn-hover-bg: var(--app-accent-dark);
+  --bs-btn-hover-border-color: var(--app-accent-dark);
+  --bs-btn-active-bg: var(--app-accent-dark);
+  --bs-btn-active-border-color: var(--app-accent-dark);
+  --bs-btn-disabled-bg: var(--app-accent);
+  --bs-btn-disabled-border-color: var(--app-accent);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--app-accent);
+  --bs-btn-border-color: var(--app-accent);
+  --bs-btn-hover-bg: var(--app-accent);
+  --bs-btn-hover-border-color: var(--app-accent);
+  --bs-btn-active-bg: var(--app-accent-dark);
+  --bs-btn-disabled-color: var(--app-accent);
+  --bs-btn-disabled-border-color: var(--app-accent);
+}
+
+:focus-visible {
+  outline: 3px solid #e08a00;
+  outline-offset: 2px;
+}
+
+.panel {
+  background: #fff;
+  border: 1px solid #dbe4e7;
+  border-radius: 0.5rem;
+}
+
+/* El texto lo escriben los usuarios: respeta saltos de línea y corta palabras larguísimas. */
+.user-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

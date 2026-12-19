@@ -1,0 +1,14 @@
+bin/
+obj/
+.vs/
+.vscode/
+*.user
+TestResults/
+
+# Base de datos local de la API
+helpdesk.db
+helpdesk.db-*
+
+# Logs de la API
+logs/
+*.log

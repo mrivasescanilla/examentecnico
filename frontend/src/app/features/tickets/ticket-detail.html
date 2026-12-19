@@ -1,0 +1,77 @@
+<a routerLink="/tickets">← Volver a tickets</a>
+
+@if (error(); as error) {
+  <div class="panel mt-3">
+    <app-error-state [heading]="error.status === 404 ? 'No existe el ticket' : 'No pudimos cargar el ticket'"
+      [error]="error" (retry)="reload()">
+      @if (error.status === 404) {
+        <a class="btn btn-primary" routerLink="/tickets">Ir al listado de tickets</a>
+      }
+    </app-error-state>
+  </div>
+} @else if (ticket(); as ticket) {
+  <h1 class="h3 mt-2 mb-3 user-text">{{ ticket.title }}</h1>
+
+  <div class="row g-3">
+    <div class="col-12 col-lg-4 order-lg-2">
+      <section class="panel p-3" aria-label="Datos del ticket">
+        <dl class="mb-0">
+          <dt>Estado</dt>
+          <dd><app-status-badge [status]="ticket.status" /></dd>
+          <dt>Prioridad</dt>
+          <dd><app-priority-badge [priority]="ticket.priority" /></dd>
+          <dt>Creado por</dt>
+          <dd class="user-text">{{ ticket.createdBy }}</dd>
+          <dt>Creado</dt>
+          <dd>{{ ticket.createdAt | date: 'd MMM y, HH:mm' }}</dd>
+          <dt>Última modificación</dt>
+          <dd>{{ ticket.updatedAt | date: 'd MMM y, HH:mm' }}</dd>
+        </dl>
+
+        <hr />
+        <h2 class="h6">Cambiar estado</h2>
+
+        @if (changeError(); as error) {
+          <div class="alert alert-danger" role="alert">
+            @if (error.status === 409) {
+              El ticket cambió mientras lo veías y ya no admite esta acción. En pantalla se muestran sus datos actuales.
+            } @else {
+              {{ error.message }}
+            }
+          </div>
+        }
+
+        @if (nextStatuses().length === 0) {
+          <p class="mb-0">El ticket está cerrado y ya no cambia de estado. Aún puedes comentarlo.</p>
+        } @else if (confirmingClose()) {
+          <div role="group" aria-labelledby="close-question">
+            <p id="close-question">¿Cerrar el ticket? No podrás volver a abrirlo.</p>
+            <div class="d-flex flex-wrap gap-2">
+              <button #confirmButton type="button" class="btn btn-danger" [disabled]="changing()"
+                (click)="confirmClose()">{{ changing() ? 'Cerrando…' : 'Sí, cerrar' }}</button>
+              <button type="button" class="btn btn-outline-secondary" [disabled]="changing()"
+                (click)="cancelClose()">Cancelar</button>
+            </div>
+          </div>
+        } @else {
+          <div class="d-grid gap-2">
+            @for (status of nextStatuses(); track status; let first = $first) {
+              <button type="button" class="btn" [class.btn-primary]="first" [class.btn-outline-primary]="!first"
+                [disabled]="changing()" (click)="requestChange(status)">{{ actionLabels[status] }}</button>
+            }
+          </div>
+        }
+      </section>
+    </div>
+
+    <div class="col-12 col-lg-8">
+      <section class="panel p-3 mb-3">
+        <h2 class="h5">Descripción</h2>
+        <p class="mb-0 user-text">{{ ticket.description }}</p>
+      </section>
+      <app-ticket-comments [ticketId]="ticket.id" />
+    </div>
+  </div>
+} @else {
+  <div class="panel mt-3"><app-skeleton label="Cargando ticket…" [rows]="8" /></div>
+}

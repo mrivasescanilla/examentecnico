@@ -1,0 +1,19 @@
+header {
+  background: var(--app-ink);
+  color: #fff;
+}
+
+.brand {
+  color: inherit;
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+main:focus {
+  outline: none;
+}
+
+.user-select {
+  width: auto;
+}

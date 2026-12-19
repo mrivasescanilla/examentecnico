@@ -1,0 +1,46 @@
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-8">
+    <a routerLink="/tickets">← Volver a tickets</a>
+    <h1 class="h3 mt-2 mb-3">Nuevo ticket</h1>
+
+    <form class="panel p-3 p-md-4" novalidate [formGroup]="form" (ngSubmit)="submit()">
+      @if (error(); as error) {
+        <div class="alert alert-danger" role="alert">
+          {{ error.message }}
+          @if (error.retryable) {
+            Lo que escribiste sigue aquí.
+          }
+        </div>
+      }
+
+      <app-text-field #titleField class="d-block mb-3" fieldId="title" label="Título"
+        [control]="form.controls.title" [error]="visibleError(form.controls.title)"
+        [length]="textLength(form.controls.title.value)" [max]="limits.title.max" />
+
+      <app-text-field #descriptionField class="d-block mb-3" fieldId="description" label="Descripción" [rows]="6"
+        [control]="form.controls.description" [error]="visibleError(form.controls.description)"
+        [length]="textLength(form.controls.description.value)" [max]="limits.description.max" />
+
+      <div class="mb-4">
+        <label for="priority" class="form-label fw-semibold">Prioridad</label>
+        <select id="priority" class="form-select" formControlName="priority">
+          @for (priority of priorities; track priority) {
+            <option [value]="priority">{{ priorityLabels[priority] }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+          @if (submitting()) {
+            <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+            Creando…
+          } @else {
+            Crear ticket
+          }
+        </button>
+        <a class="btn btn-outline-secondary" routerLink="/tickets">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>

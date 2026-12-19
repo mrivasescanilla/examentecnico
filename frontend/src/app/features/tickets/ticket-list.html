@@ -1,0 +1,108 @@
+<div class="d-flex justify-content-between align-items-center gap-3 mb-3">
+  <h1 class="h3 mb-0">Tickets</h1>
+  <a class="btn btn-primary" routerLink="/tickets/nuevo">Crear ticket</a>
+</div>
+
+<form class="panel p-3 mb-3" role="search" (submit)="$event.preventDefault(); applySearch()">
+  <div class="row g-3 align-items-end">
+    <div class="col-12 col-md-6">
+      <label for="search" class="form-label">Buscar</label>
+      <input id="search" type="search" class="form-control" placeholder="Título o descripción"
+        [formControl]="search" [attr.maxlength]="maxQueryLength" />
+    </div>
+    <div class="col-6 col-md-3">
+      <label for="status" class="form-label">Estado</label>
+      <select id="status" class="form-select" (change)="filterBy('status', $event)">
+        <option value="" [selected]="!query().status">Todos</option>
+        @for (status of statuses; track status) {
+          <option [value]="status" [selected]="query().status === status">{{ statusLabels[status] }}</option>
+        }
+      </select>
+    </div>
+    <div class="col-6 col-md-3">
+      <label for="priority" class="form-label">Prioridad</label>
+      <select id="priority" class="form-select" (change)="filterBy('priority', $event)">
+        <option value="" [selected]="!query().priority">Todas</option>
+        @for (priority of priorities; track priority) {
+          <option [value]="priority" [selected]="query().priority === priority">{{ priorityLabels[priority] }}</option>
+        }
+      </select>
+    </div>
+  </div>
+</form>
+
+@if (error(); as error) {
+  <div class="panel">
+    <app-error-state heading="No pudimos cargar los tickets" [error]="error" (retry)="reload()" />
+  </div>
+} @else if (page(); as page) {
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <p class="mb-0" role="status">
+      @if (loading()) {
+        Actualizando…
+      } @else {
+        {{ page.totalItems }} {{ page.totalItems === 1 ? 'ticket' : 'tickets' }}
+      }
+    </p>
+    @if (hasFilters()) {
+      <button type="button" class="btn btn-link btn-sm p-0" (click)="clearFilters()">Limpiar filtros</button>
+    }
+  </div>
+
+  <div [class.opacity-50]="loading()" [attr.aria-busy]="loading()">
+    @if (page.items.length === 0) {
+      <div class="panel text-center p-5">
+        @if (hasFilters()) {
+          <h2 class="h5">Ningún ticket coincide con los filtros</h2>
+          <p class="mb-0">Prueba con otras palabras o limpia los filtros.</p>
+        } @else {
+          <h2 class="h5">Todavía no hay tickets</h2>
+          <p class="mb-0">Crea el primero con el botón «Crear ticket».</p>
+        }
+      </div>
+    } @else {
+      <div class="panel d-none d-md-block overflow-hidden">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th scope="col" class="ps-3">Título</th>
+              <th scope="col">Prioridad</th>
+              <th scope="col">Estado</th>
+              <th scope="col" class="pe-3">Creado</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (ticket of page.items; track ticket.id) {
+              <tr>
+                <td class="ps-3 user-text"><a [routerLink]="['/tickets', ticket.id]">{{ ticket.title }}</a></td>
+                <td><app-priority-badge [priority]="ticket.priority" /></td>
+                <td><app-status-badge [status]="ticket.status" /></td>
+                <td class="pe-3 text-nowrap">{{ ticket.createdAt | date: 'd MMM y, HH:mm' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <ul class="list-unstyled d-md-none mb-0">
+        @for (ticket of page.items; track ticket.id) {
+          <li class="panel position-relative p-3 mb-2">
+            <a class="stretched-link fw-semibold user-text" [routerLink]="['/tickets', ticket.id]">{{ ticket.title }}</a>
+            <div class="d-flex flex-wrap align-items-center gap-3 mt-2 small">
+              <app-status-badge [status]="ticket.status" />
+              <app-priority-badge [priority]="ticket.priority" />
+              <span class="text-secondary">{{ ticket.createdAt | date: 'd MMM y, HH:mm' }}</span>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+
+  @if (page.totalPages > 1) {
+    <app-pagination class="d-block mt-3" [page]="page.page" [totalPages]="page.totalPages"
+      (pageChange)="goToPage($event)" />
+  }
+} @else {
+  <div class="panel"><app-skeleton label="Cargando tickets…" [rows]="6" /></div>
+}
